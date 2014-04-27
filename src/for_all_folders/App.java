@@ -52,16 +52,20 @@ public class App
 	 */
 	public static void main(final String[] args) throws Exception
 	{
-		final Getopt g = new Getopt("for_all_folders", args, "c:r?");
+		final Getopt g = new Getopt("for_all_folders", args, "bc:r?");
 		int c;
 
 		String argCommand = "";
+		boolean argExecBase = false;
 		boolean argRecursive = false;
 
 		while ((c = g.getopt()) != -1)
 		{
 			switch (c)
 			{
+				case 'b':
+					argExecBase = true;
+					break;
 				case 'c':
 					argCommand = g.getOptarg();
 					break;
@@ -86,12 +90,11 @@ public class App
 			System.exit(1);
 		}
 		final File root = new File(".");
-		execInFolder(argCommand, root);
-		if (argRecursive)
+		if (argExecBase)
 		{
-			processFolders(argCommand, root);
+			execInFolder(argCommand, root);
 		}
-
+		processFolders(argCommand, root, argRecursive);
 	}
 
 	/**
@@ -115,6 +118,7 @@ public class App
 	{
 		log.info("Will execute provided command for each of the folders in the specified path.");
 		log.info("Usage: ");
+		printOpt("-b", "Exec in base folder too.");
 		printOpt("-c str", "Command to execute (quoted string)");
 		printOpt("-r", "Process subfolders");
 	}
@@ -127,11 +131,13 @@ public class App
 	 *            the command to execute
 	 * @param p_Root
 	 *            the root folder to execute from
+	 * @param p_IsRecursive
+	 *            execute recursively
 	 * @throws IOException
 	 * @since Apr 27, 2014
 	 */
-	private static void processFolders(final String p_Command, final File p_Root)
-			throws IOException
+	private static void processFolders(final String p_Command,
+			final File p_Root, final boolean p_IsRecursive) throws IOException
 	{
 		final File folders[] = p_Root.listFiles(new FileFilter()
 		{
@@ -145,8 +151,10 @@ public class App
 		for (final File folder : folders)
 		{
 			execInFolder(p_Command, folder);
-			processFolders(p_Command, folder);
+			if (p_IsRecursive)
+			{
+				processFolders(p_Command, folder, p_IsRecursive);
+			}
 		}
 	}
-
 }
